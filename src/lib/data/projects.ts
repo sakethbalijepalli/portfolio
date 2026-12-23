@@ -23,7 +23,7 @@ export const projects: Project[] = [
       'A Spring Boot backend for scheduling films and booking seats, built to work through concurrency properly.',
     try: 'Switch each protection on and off and watch what forty simultaneous buyers can do.',
     stack: 'Java 17, Spring Boot 4, PostgreSQL, Spring Security, JWT',
-    status: 'Working backend, tests to come',
+    status: 'Working backend',
     tone: 'pink',
     repo: gh + 'moviereservationsystem',
     sections: [
@@ -75,13 +75,13 @@ WHERE r.id = :id AND r.status = 'PENDING' AND r.expiresAt > CURRENT_TIMESTAMP`
         }
       },
       {
-        title: 'Where the constraint is wrong',
+        title: 'The bug my own constraint caused',
         text: [
-          'The constraint sees rows, not statuses. A hold that expires, or a booking that is cancelled, leaves its seat row behind. The availability check says the seat is free, and then the database refuses to sell it.',
-          'The fix belongs under the lock that is already held. Expire lapsed holds on the seat, check who holds it, clear the rows left by expired and cancelled bookings, then insert. Expiring first matters: if someone is confirming that hold at the same moment, the update waits for them and sees that they won.'
+          'The constraint sees rows, not statuses. A hold that expired, or a booking that was cancelled, left its seat row behind. The availability check said the seat was free, and then the database refused to sell it.',
+          'The fix runs under the lock that is already held. It expires lapsed holds on the seat, checks who holds it, clears the rows left by expired and cancelled bookings, then inserts. Expiring first matters: if someone is confirming that hold at the same moment, the update waits for them and sees that they won.'
         ],
         code: {
-          file: 'The missing step, in SQL',
+          file: 'The added steps, as SQL',
           body: `UPDATE reservations SET status = 'EXPIRED'
 WHERE status = 'PENDING' AND expires_at <= now() AND id IN (...);
 
@@ -94,7 +94,7 @@ WHERE showtime_id = ? AND seat_id IN (?)
       {
         title: 'Where it stands',
         text: [
-          'Forty connections racing for one seat in PostgreSQL, using these statements, sold it once in each of 25 runs. The rest of the backend is written too, including sign-in with access and refresh tokens, admin reporting and overlap checks for showtimes. It still needs a proper test suite. The project follows a brief from roadmap.sh, and the design decisions are written up in the README.'
+          'Every push runs the seat tests against a real PostgreSQL, including forty threads racing for one seat. The rest of the backend is written too, including sign-in with access and refresh tokens, admin reporting and overlap checks for showtimes. That part still needs tests of its own. The project follows a brief from roadmap.sh, and the design decisions are written up in the README.'
         ]
       }
     ]
@@ -137,6 +137,12 @@ booking.setStatus(BookingStatus.CONFIRMED);`
         }
       },
       {
+        title: 'The browser does not get to say it paid',
+        text: [
+          'Checkout also reports back through the guest’s browser, often before the webhook arrives. That route once trusted whatever payment ID it was given. It now checks that the guest owns the booking and that Razorpay’s signature matches the order on file, under the same lock as the webhook. Whichever arrives second finds the booking already confirmed.'
+        ]
+      },
+      {
         title: 'Tell people after it is true',
         text: [
           'Confirmation messages go out only after the transaction commits. If the commit fails, nobody receives a message about a booking that does not exist.'
@@ -146,7 +152,7 @@ booking.setStatus(BookingStatus.CONFIRMED);`
         title: 'Where it stands',
         text: [
           'The backend is a single Spring Boot application with more than ninety tests, and Flyway owns the schema. The web app covers search, booking, favourites, reviews, a listing wizard for hosts and an approval queue for admins. It is not open to the public yet.',
-          'Two things have to close first. The checkout page can also confirm a booking, and that route needs to verify the payment signature as strictly as the webhook does. Bookings that are never paid for also need to expire, so they stop holding the slot.'
+          'Bookings that are never paid for have to expire before it can be, because today they hold their slot forever.'
         ]
       }
     ]

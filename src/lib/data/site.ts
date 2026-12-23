@@ -2,7 +2,7 @@ export const site = {
   url: 'https://sakethbalijepalli.com',
   name: 'Saketh Balijepalli',
   role: 'Backend engineer',
-  email: 'saketh@icloud.com',
+  email: 'sakethb2@gmail.com',
   resume: '/Saketh-Balijepalli-Resume.pdf',
   description:
     'Senior backend engineer in Hyderabad, India, working in Java and Spring Boot. Helped cut p99 latency by 50 to 60% on a US lending platform. Try working models of his projects.',

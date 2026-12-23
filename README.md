@@ -1,19 +1,28 @@
-# Saketh Balijepalli — SvelteKit Portfolio
+# sakethbalijepalli.com
 
-Fully interactive portfolio built with **SvelteKit + TypeScript + Tailwind**.
+A SvelteKit portfolio where each project has a small working model of its core idea.
 
-## Quick Start
 ```bash
 npm install
-npm run dev -- --open
+npm run dev
+npm test        # checks the logic behind the models
+npm run check   # types
+npm run build
 ```
 
-## Deploy
-- **Vercel**: import the repo, Framework = SvelteKit. No extra config.
-- **Netlify**: Build command: `npm run build`, Publish: `.svelte-kit/output/client` (or use SvelteKit adapter-netlify).
-- **GitHub Pages**: switch adapter to `adapter-static` and run `npm run build` then publish `build/`.
+## Where things are
 
-## Customize
-- Content lives in `src/lib/data/*.ts`.
-- Sections/components in `src/lib/components` and `src/routes/+page.svelte`.
-- Theme toggle is in `ThemeToggle.svelte`; CSS tokens in `src/app.css`.
+| Change | File |
+|---|---|
+| Experience, open source, tools, links | `src/lib/data/site.ts` |
+| Projects and their pages | `src/lib/data/projects.ts` |
+| Models on the page | `src/lib/demos` |
+| Rules the models follow | `src/lib/logic`, tested in `tests` |
+| Colours and type | `src/app.css` |
+| Résumé, photo, share images | `static` |
+
+A new project needs an entry in `projects.ts`, a model registered in `src/lib/Demo.svelte` and a 1200 by 630 image at `static/og/<slug>.png`. Its page and sitemap entry follow from that.
+
+## Contact form
+
+Set `PUBLIC_WEB3FORMS_ACCESS_KEY` in Vercel, or in `.env` locally. Without it the page shows the email address and leaves the form out.
